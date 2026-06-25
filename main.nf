@@ -80,7 +80,11 @@ workflow {
             .map { sample, path, meta -> [sample, path, meta, meta.spatial_metadata] }
             .collect(flat:false)
             .map { collected_tup ->
-                def (samples, paths, metas, spatial_metadatas) = collected_tup.transpose()
+                def sorted_tup = collected_tup.sort { a, b ->
+                    def cmp = a[0].toString() <=> b[0].toString()
+                    cmp != 0 ? cmp : a[1].toString() <=> b[1].toString()
+                }
+                def (samples, paths, metas, spatial_metadatas) = sorted_tup.transpose()
                 def has_spatial = metas.any { meta -> meta.chemistry.startsWith('visium') } // for non-visium samples set the spatial metadata to an empty list (for staging)
                 [samples, paths, metas, has_spatial ? spatial_metadatas : []]
             }
